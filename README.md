@@ -14,11 +14,11 @@ This application queries the NREL PVWatts V8 API to predict solar photovoltaic e
 
 ### How It Works
 
-1. **Load Configuration** – Read solar system parameters and location from environment variables
-2. **Build API Request** – Construct a request to the PVWatts V8 endpoint with required parameters
-3. **Fetch Forecast** – Call the NREL API with hourly timeframe for detailed predictions
-4. **Process Response** – Parse and format the generation and weather data
-5. **Display Summary** – Output a formatted prediction summary with weather information
+1. **Load Configuration** - Read solar system parameters and location from environment variables
+2. **Build API Request** - Construct a request to the PVWatts V8 endpoint with required parameters
+3. **Fetch Forecast** - Call the NREL API with hourly timeframe for detailed predictions
+4. **Process Response** - Parse and format the generation and weather data
+5. **Display Summary** - Output a formatted prediction summary with weather information
 
 ---
 
@@ -28,12 +28,12 @@ This application queries the NREL PVWatts V8 API to predict solar photovoltaic e
 
 - `uv` - Package management tool
 - Python >= 3.13
-- `httpx` – HTTP client for API requests
-- `python-dotenv` – Environment variable management
+- `httpx` - HTTP client for API requests
+- `python-dotenv` - Environment variable management
 
 ### External Services
 
-- **NREL PVWatts V8 API** – Solar generation prediction service
+- **NREL PVWatts V8 API** - Solar generation prediction service
   - Endpoint: `GET https://developer.nrel.gov/api/pvwatts/v8.json`
   - Rate Limit: 1,000 requests/hour
   - Requires free API key from https://developer.nrel.gov/signup/
@@ -187,20 +187,39 @@ The API provides weather data from the nearest climate station:
 
 | HTTP Code | Description |
 |-----------|-------------|
-| 422 | Unprocessable Entity – Invalid parameters or missing required fields |
-| 429 | Rate Limited – Exceeded 1,000 requests/hour |
+| 422 | Unprocessable Entity - Invalid parameters or missing required fields |
+| 429 | Rate Limited - Exceeded 1,000 requests/hour |
 
 ---
 
-## Setup
+## Installation
 
-1. Clone the repository
-2. Install dependencies:
+Install as a global CLI tool using `uv`:
+
+```bash
+uv tool install solar-forecast
+```
+
+Or install from source:
+
+```bash
+git clone <repository-url>
+cd solar-forecast
+uv tool install .
+```
+
+---
+
+## Configuration
+
+1. Get an API key from https://developer.nrel.gov/signup/
+
+2. Create the configuration directory and `.env` file:
    ```bash
-   uv sync
+   mkdir -p ~/.config/solar-forecast
    ```
-3. Get an API key from https://developer.nrel.gov/signup/
-4. Create a `.env` file:
+
+3. Create `~/.config/solar-forecast/.env` with your settings:
    ```
    FORECAST_API_KEY=your_api_key_here
    SOLAR_SYSTEM_CAPACITY=4.0
@@ -209,10 +228,24 @@ The API provides weather data from the nearest climate station:
    LOCATION_LATITUDE=40.0
    LOCATION_LONGITUDE=-105.0
    ```
-5. Run the application:
+
+4. Run the application:
    ```bash
-   uv run main.py
+   solar-forecast
    ```
+
+---
+
+## Development
+
+For local development:
+
+```bash
+git clone <repository-url>
+cd solar-forecast
+uv sync
+uv run main.py
+```
 
 ---
 

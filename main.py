@@ -7,6 +7,7 @@ Retrieves solar power generation forecasts using the NREL PVWatts V8 API.
 import os
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -17,9 +18,19 @@ PVWATTS_API_URL = "https://developer.nrel.gov/api/pvwatts/v8.json"
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
+def get_config_path() -> Path:
+    """Get the path to the configuration directory."""
+    return Path.home() / ".config" / "solar-forecast"
+
+
 def load_config() -> dict[str, Any]:
     """Load configuration from environment variables."""
-    load_dotenv()
+    # Load from ~/.config/solar-forecast/.env (global config)
+    global_config = get_config_path() / ".env"
+    load_dotenv(global_config)
+
+    # Load from current directory .env (local config takes precedence)
+    load_dotenv(override=True)
 
     required_vars = [
         "FORECAST_API_KEY",
@@ -33,7 +44,9 @@ def load_config() -> dict[str, Any]:
     missing = [var for var in required_vars if not os.getenv(var)]
     if missing:
         print(f"❌ Missing required environment variables: {', '.join(missing)}")
-        print("Please configure your .env file. See README.md for details.")
+        config_path = get_config_path() / ".env"
+        print(f"Please configure your .env file at: {config_path}")
+        print("See README.md for details.")
         sys.exit(1)
 
     return {

@@ -205,7 +205,7 @@ Or install from source:
 ```bash
 git clone <repository-url>
 cd solar-forecast
-uv tool install .
+uv tool install --reinstall
 ```
 
 ---

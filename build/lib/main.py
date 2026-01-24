@@ -25,9 +25,12 @@ def get_config_path() -> Path:
 
 def load_config() -> dict[str, Any]:
     """Load configuration from environment variables."""
-    # Load from ~/.config/solar-forecast/.env
-    config_path = get_config_path() / ".env"
-    load_dotenv(config_path)
+    # Load from ~/.config/solar-forecast/.env (global config)
+    global_config = get_config_path() / ".env"
+    load_dotenv(global_config)
+
+    # Load from current directory .env (local config takes precedence)
+    load_dotenv(override=True)
 
     required_vars = [
         "FORECAST_API_KEY",
@@ -53,6 +56,7 @@ def load_config() -> dict[str, Any]:
         "tilt": float(os.getenv("SOLAR_SYSTEM_TILT")),
         "lat": float(os.getenv("LOCATION_LATITUDE")),
         "lon": float(os.getenv("LOCATION_LONGITUDE")),
+        "temp_format": os.getenv("TEMP_FORMAT", "Fahrenheit"),
     }
 
 
@@ -124,6 +128,7 @@ def display_forecast(data: dict[str, Any], config: dict[str, Any]) -> None:
     station = data.get("station_info", {})
     outputs = data.get("outputs", {})
     now = datetime.now()
+    convert_to_fahrenheit = config["temp_format"].lower() == "fahrenheit"
 
     # Header
     print("\n" + "═" * 65)
@@ -187,7 +192,10 @@ def display_forecast(data: dict[str, Any], config: dict[str, Any]) -> None:
 
     # Current Day Hourly Forecast
     print(f"\n🌡️  Today's Hourly Forecast ({now.strftime('%B %d, %Y')})")
-    print("   Hour  │ Output (W) │ Temp (°C) │ Irradiance (W/m²) │ Wind (m/s)")
+    if convert_to_fahrenheit:
+        print("   Hour  │ Output (W) │ Temp (°F) │ Irradiance (W/m²) │ Wind (m/s)")
+    else:
+        print("   Hour  │ Output (W) │ Temp (°C) │ Irradiance (W/m²) │ Wind (m/s)")
     print("   ──────┼────────────┼───────────┼───────────────────┼───────────")
 
     ac_hourly = outputs.get("ac", [])
@@ -208,6 +216,10 @@ def display_forecast(data: dict[str, Any], config: dict[str, Any]) -> None:
                 tamb_val = current_day_tamb[hour][1] if hour < len(current_day_tamb) else 0
                 poa_val = current_day_poa[hour][1] if hour < len(current_day_poa) else 0
                 wspd_val = current_day_wspd[hour][1] if hour < len(current_day_wspd) else 0
+
+                if convert_to_fahrenheit:
+                    tamb_val = (tamb_val * 9/5) + 32
+
                 print(f"   {hour:02d}:00 │ {ac_val:>10.0f} │ {tamb_val:>9.1f} │ {poa_val:>17.0f} │ {wspd_val:>9.1f}")
     else:
         print("   (Hourly data not available)")
@@ -224,7 +236,11 @@ def display_forecast(data: dict[str, Any], config: dict[str, Any]) -> None:
 
         if tamb_hourly:
             day_temps = [t for _, t in get_current_day_hours(tamb_hourly, now)]
-            print(f"   Temperature Range: {min(day_temps):.1f}°C - {max(day_temps):.1f}°C")
+            if convert_to_fahrenheit:
+                day_temps = [(temp * 9/5) + 32 for temp in day_temps]
+                print(f"   Temperature Range: {min(day_temps):.1f}°F - {max(day_temps):.1f}°F")
+            else:
+                print(f"   Temperature Range: {min(day_temps):.1f}°C - {max(day_temps):.1f}°C")
 
     print("\n" + "═" * 65)
 
